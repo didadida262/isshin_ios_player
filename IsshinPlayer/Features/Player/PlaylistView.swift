@@ -57,21 +57,6 @@ struct PlaylistView: View {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
                 .stroke(Theme.border, lineWidth: 1)
         )
-        .confirmationDialog(
-            "选择导入来源",
-            isPresented: $showImportSource,
-            titleVisibility: .visible
-        ) {
-            Button("照片") {
-                onImportFromPhotos()
-            }
-            Button("文件") {
-                onImportFromFiles()
-            }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text("照片：导入相册中的视频\n文件：从最近项目或浏览中多选音视频")
-        }
         .fullScreenCover(isPresented: deleteDialogPresented) {
             BlurConfirmDialog(
                 title: deleteDialogTitle,
@@ -269,6 +254,22 @@ struct PlaylistView: View {
                 .disabled(isImportPickerPending)
                 .accessibilityLabel("导入")
                 .accessibilityHint("从照片或文件导入")
+                // iPad presents confirmationDialog as a popover; anchor it to +.
+                .confirmationDialog(
+                    "选择导入来源",
+                    isPresented: $showImportSource,
+                    titleVisibility: .visible
+                ) {
+                    Button("照片") {
+                        onImportFromPhotos()
+                    }
+                    Button("文件") {
+                        onImportFromFiles()
+                    }
+                    Button("取消", role: .cancel) {}
+                } message: {
+                    Text("照片：导入相册中的视频\n文件：从最近项目或浏览中多选音视频")
+                }
             }
 
             Spacer(minLength: 0)

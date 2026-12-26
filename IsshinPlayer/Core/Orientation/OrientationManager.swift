@@ -1,14 +1,32 @@
 import UIKit
 
 enum OrientationManager {
-    private(set) static var supportedOrientations: UIInterfaceOrientationMask = .portrait
+    /// iPhone stays portrait until fullscreen; iPad rotates freely in every scene.
+    private(set) static var supportedOrientations: UIInterfaceOrientationMask = defaultMask
+
+    private static var isPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
+    private static var defaultMask: UIInterfaceOrientationMask {
+        isPad ? .all : .portrait
+    }
 
     static func lockPortrait() {
+        if isPad {
+            supportedOrientations = .all
+            return
+        }
         supportedOrientations = .portrait
         request(.portrait)
     }
 
     static func lockLandscape() {
+        if isPad {
+            // Fullscreen on iPad is a layout change, not a rotation lock.
+            supportedOrientations = .all
+            return
+        }
         // Landscape-only while fullscreen so the system actually rotates.
         supportedOrientations = .landscape
         request(.landscape)

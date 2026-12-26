@@ -78,7 +78,7 @@ struct BlurConfirmDialog: View {
             }
             .frame(height: 48)
         }
-        .frame(maxWidth: 300)
+        .frame(maxWidth: 340)
         // Critical: fullScreenCover gives infinite height; without this the card stretches.
         .fixedSize(horizontal: false, vertical: true)
         .background(

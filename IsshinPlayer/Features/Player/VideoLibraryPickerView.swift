@@ -20,10 +20,9 @@ struct VideoLibraryPickerView: View {
         viewModel.loadedAssetIdentifiers
     }
 
+    /// ~3 columns on iPhone, 5–7 on iPad form sheets and full-width scenes.
     private let columns = [
-        GridItem(.flexible(), spacing: 3),
-        GridItem(.flexible(), spacing: 3),
-        GridItem(.flexible(), spacing: 3)
+        GridItem(.adaptive(minimum: 108, maximum: 160), spacing: 3)
     ]
 
     var body: some View {
@@ -46,7 +45,7 @@ struct VideoLibraryPickerView: View {
                     permissionDenied
                 }
             }
-            .background(Theme.background)
+            .background(Theme.sheet)
             .navigationTitle("选择视频")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -65,11 +64,12 @@ struct VideoLibraryPickerView: View {
                     .accessibilityLabel("完成")
                 }
             }
-            .toolbarBackground(Theme.background, for: .navigationBar)
+            .toolbarBackground(Theme.sheet, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .preferredColorScheme(.dark)
+        .presentationBackground(Theme.sheet)
         .task {
             await requestAndLoad()
         }
@@ -99,7 +99,7 @@ struct VideoLibraryPickerView: View {
             } else if assets.isEmpty {
                 Text("相册中没有视频")
                     .font(.system(size: 14))
-                    .foregroundStyle(Theme.textTertiary)
+                    .foregroundStyle(Theme.textSecondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {

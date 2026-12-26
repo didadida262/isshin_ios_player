@@ -39,7 +39,7 @@ struct FileImportReviewView: View {
                     listContent
                 }
             }
-            .background(Theme.background)
+            .background(Theme.sheet)
             .navigationTitle("确认导入")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -64,11 +64,12 @@ struct FileImportReviewView: View {
                     .accessibilityLabel("完成")
                 }
             }
-            .toolbarBackground(Theme.background, for: .navigationBar)
+            .toolbarBackground(Theme.sheet, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
         .preferredColorScheme(.dark)
+        .presentationBackground(Theme.sheet)
         .interactiveDismissDisabled(isImporting)
         .task(id: urls.map(\.path).joined(separator: "\n")) {
             rebuildRows()
@@ -88,7 +89,7 @@ struct FileImportReviewView: View {
                     rowView(row)
                         .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
                         .listRowSeparatorTint(Theme.border)
-                        .listRowBackground(Theme.background)
+                        .listRowBackground(Theme.sheet)
                 }
             }
             .listStyle(.plain)

@@ -18,28 +18,46 @@ struct PlayerView: View {
             (viewModel.isFullscreen ? Color.black : Theme.background)
                 .ignoresSafeArea()
 
-            VStack(spacing: viewModel.isFullscreen ? 0 : 16) {
-                canvas
-                    .frame(maxWidth: .infinity)
-                    .modifier(PlayerStageLayout(isFullscreen: viewModel.isFullscreen))
-                    .layoutPriority(1)
+            GeometryReader { geo in
+                let stageHeight = playerStageHeight(in: geo.size)
 
-                if !viewModel.isFullscreen {
-                    PlaylistView(
-                        viewModel: viewModel,
-                        isImportPickerPending: isImportPickerPending,
-                        onImportFromPhotos: { showPhotosPicker = true },
-                        onImportFromFiles: { showFilesPicker = true }
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    .layoutPriority(0)
+                VStack(spacing: viewModel.isFullscreen ? 0 : 12) {
+                    canvas
+                        .frame(maxWidth: .infinity)
+                        .modifier(
+                            PlayerStageLayout(
+                                isFullscreen: viewModel.isFullscreen,
+                                height: viewModel.isFullscreen ? nil : stageHeight
+                            )
+                        )
+                        .layoutPriority(1)
+
+                    if !viewModel.isFullscreen {
+                        PlaylistView(
+                            viewModel: viewModel,
+                            isImportPickerPending: isImportPickerPending,
+                            onImportFromPhotos: { showPhotosPicker = true },
+                            onImportFromFiles: { showFilesPicker = true }
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                        .layoutPriority(0)
+                    }
                 }
+                .padding(.horizontal, viewModel.isFullscreen ? 0 : 16)
+                .padding(.bottom, viewModel.isFullscreen ? 0 : 16)
+                .padding(.top, viewModel.isFullscreen ? 0 : 8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.horizontal, viewModel.isFullscreen ? 0 : 16)
-            .padding(.bottom, viewModel.isFullscreen ? 0 : 16)
-            .padding(.top, viewModel.isFullscreen ? 0 : 8)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .overlay {
+            if showPhotosPicker || showFileReview {
+                Color.black.opacity(0.55)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: showPhotosPicker || showFileReview)
         .statusBarHidden(viewModel.isFullscreen)
         .persistentSystemOverlays(viewModel.isFullscreen ? .hidden : .automatic)
         .sheet(isPresented: $showPhotosPicker) {
@@ -53,6 +71,9 @@ struct PlayerView: View {
                     }
                 }
             )
+            .presentationBackground(Theme.sheet)
+            .presentationCornerRadius(22)
+            .presentationDragIndicator(.visible)
         }
         .fileImporter(
             isPresented: $showFilesPicker,
@@ -108,6 +129,9 @@ struct PlayerView: View {
                     }
                 }
             )
+            .presentationBackground(Theme.sheet)
+            .presentationCornerRadius(22)
+            .presentationDragIndicator(.visible)
         }
         .preferredColorScheme(.dark)
         .tint(Theme.selectionGreen)
@@ -139,6 +163,14 @@ struct PlayerView: View {
             try? await Task.sleep(for: .seconds(2))
             FilesImportWarmup.warmUp()
         }
+    }
+
+    /// 16:10 stage, capped so landscape iPad still leaves room for the playlist.
+    private func playerStageHeight(in size: CGSize) -> CGFloat {
+        let width = max(0, size.width - 32)
+        let ideal = width * 10 / 16
+        let cap = max(180, size.height * 0.46)
+        return min(max(ideal, 180), cap)
     }
 
     @ViewBuilder
@@ -224,6 +256,7 @@ struct PlayerView: View {
 
 private struct PlayerStageLayout: ViewModifier {
     let isFullscreen: Bool
+    var height: CGFloat? = nil
 
     func body(content: Content) -> some View {
         if isFullscreen {
@@ -232,9 +265,8 @@ private struct PlayerStageLayout: ViewModifier {
                 .ignoresSafeArea()
         } else {
             content
-                .aspectRatio(16 / 10, contentMode: .fit)
                 .frame(maxWidth: .infinity)
-                .frame(minHeight: 180)
+                .frame(height: height ?? 180)
         }
     }
 }
